@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARPO Events — Cinematic Events, Precisely Produced</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #050505;
+      --surface: #111111;
+      --surface2: #181818;
+      --text: #F5F1E8;
+      --text-muted: #A8A29A;
+      --gold: #C8A96A;
+      --warm: #FFF7E6;
+      --bronze: #8A6F3D;
+      --border: rgba(200,169,106,0.12);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; }
+    button { cursor: none; border: none; background: none; font-family: var(--sans); }
+
+    /* ─── SCROLLBAR ─────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--bronze); border-radius: 2px; }
+
+    /* ─── CUSTOM CURSOR ─────────────────────────────────── */
+    #cursor-dot {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, width 0.3s var(--ease), height 0.3s var(--ease), opacity 0.3s;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 9998;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(200,169,106,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: transform 0.15s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease), opacity 0.3s, border-color 0.3s;
+    }
+    #cursor-spotlight {
+      position: fixed; top: 0; left: 0; z-index: 9990;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(200,169,106,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: transform 0.3s var(--ease);
+    }
+    body.hovering-card #cursor-ring { width: 80px; height: 80px; border-color: var(--gold); }
+    body.hovering-btn #cursor-dot { width: 40px; height: 40px; opacity: 0.3; }
+    body.hovering-btn #cursor-ring { opacity: 0; }
+
+    /* ─── GRAIN OVERLAY ─────────────────────────────────── */
+    #grain {
+      position: fixed; inset: 0; z-index: 9980; pointer-events: none; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ─── NAVIGATION ────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(5,5,5,0.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border-bottom: 1px solid rgba(200,169,106,0.06);
+      transition: padding 0.4s var(--ease), background 0.4s;
+    }
+    nav.scrolled { padding: 14px 48px; background: rgba(5,5,5,0.85); }
+    .nav-logo {
+      font-family: var(--serif); font-size: 1.2rem; font-weight: 700;
+      letter-spacing: 0.04em; color: var(--text);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted);
+      position: relative; transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 1px; background: var(--gold);
+      transition: width 0.3s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      padding: 10px 24px; border: 1px solid var(--gold);
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gold);
+      transition: background 0.3s, color 0.3s;
+      border-radius: 2px;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg); }
+    .nav-hamburger { display: none; flex-direction: column; gap: 5px; padding: 4px; }
+    .nav-hamburger span { width: 22px; height: 1.5px; background: var(--text); transition: all 0.3s; }
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 850;
+      background: rgba(5,5,5,0.97); backdrop-filter: blur(30px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; display: flex; }
+    .mobile-menu a { font-family: var(--serif); font-size: 2.2rem; color: var(--text); transition: color 0.3s; }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ─── SECTION SHARED ────────────────────────────────── */
+    section { position: relative; overflow: hidden; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before {
+      content: ''; width: 24px; height: 1px; background: var(--gold);
+    }
+    h1,h2,h3 { font-family: var(--serif); }
+
+    /* ─── REVEAL ANIMATIONS ─────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .stagger-1 { transition-delay: 0.1s !important; }
+    .stagger-2 { transition-delay: 0.2s !important; }
+    .stagger-3 { transition-delay: 0.3s !important; }
+    .stagger-4 { transition-delay: 0.4s !important; }
+    .stagger-5 { transition-delay: 0.5s !important; }
+    .stagger-6 { transition-delay: 0.6s !important; }
+    .stagger-7 { transition-delay: 0.7s !important; }
+    .stagger-8 { transition-delay: 0.8s !important; }
+
+    /* ─── HERO ──────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: flex-end; padding-bottom: 100px;
+      position: relative; background: var(--bg);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(200,169,106,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(138,111,61,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, rgba(10,10,10,0) 0%, rgba(5,5,5,0.8) 100%);
+      animation: bgPulse 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.8; transform: scale(1.02); }
+    }
+    .hero-particles {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .particle {
+      position: absolute; width: 2px; height: 2px;
+      background: var(--gold); border-radius: 50%;
+      animation: floatParticle linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-20vh) translateX(30px); opacity: 0; }
+    }
+    .hero-event-image {
+      position: absolute; top: 0; right: 0; width: 52%; height: 100%;
+      overflow: hidden;
+    }
+    .hero-event-image .img-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1a1410 0%, #0d0d0d 40%, #151210 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-left: 1px solid var(--border);
+    }
+    .hero-event-image .img-placeholder::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--bg) 0%, transparent 30%, transparent 70%, var(--bg) 100%);
+      z-index: 2;
+    }
+    .hero-event-image .img-placeholder-inner {
+      text-align: center; opacity: 0.3;
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .hero-event-image .img-placeholder-inner svg {
+      width: 48px; height: 48px; stroke: var(--gold); fill: none;
+      stroke-width: 1; margin: 0 auto 16px;
+    }
+    .hero-mask {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(90deg, var(--bg) 45%, transparent 75%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 820px; padding: 0 48px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border: 1px solid var(--border);
+      border-radius: 100px; margin-bottom: 40px;
+      font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-muted); backdrop-filter: blur(10px);
+      background: rgba(200,169,106,0.04);
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+    .hero-title {
+      font-size: clamp(3rem, 7vw, 7rem);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -0.02em; margin-bottom: 32px;
+      background: linear-gradient(135deg, var(--text) 0%, rgba(245,241,232,0.7) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-title em { font-style: italic; color: var(--gold); -webkit-text-fill-color: var(--gold); }
+    .hero-sub {
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      color: var(--text-muted); line-height: 1.75;
+      max-width: 500px; margin-bottom: 48px; font-weight: 300;
+    }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 16px 36px; background: var(--gold); color: var(--bg);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; border-radius: 2px;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s;
+      box-shadow: 0 0 0 rgba(200,169,106,0);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 60px rgba(200,169,106,0.3);
+    }
+    .btn-secondary {
+      padding: 16px 36px; border: 1px solid rgba(245,241,232,0.2);
+      color: var(--text); font-size: 0.8rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px;
+      transition: border-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-muted); z-index: 2;
+      animation: fadeInUp 1s 2s both;
+    }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    .hero-scroll-line {
+      width: 1px; height: 48px; background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      51% { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ─── MANIFESTO ─────────────────────────────────────── */
+    #manifesto {
+      padding: 160px 0;
+      background: linear-gradient(180deg, var(--bg) 0%, #080808 100%);
+    }
+    .manifesto-inner { max-width: 900px; margin: 0 auto; padding: 0 48px; }
+    .manifesto-title {
+      font-size: clamp(2.2rem, 4vw, 4rem); font-weight: 600;
+      line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 48px;
+    }
+    .manifesto-title .line { display: block; overflow: hidden; }
+    .manifesto-title .line-inner {
+      display: block; transform: translateY(100%);
+      transition: transform 1s var(--ease);
+    }
+    .manifesto-title.visible .line-inner { transform: translateY(0); }
+    .manifesto-title .line:nth-child(2) .line-inner { transition-delay: 0.1s; }
+    .manifesto-title .line:nth-child(3) .line-inner { transition-delay: 0.2s; }
+    .manifesto-body {
+      font-size: 1.15rem; color: var(--text-muted); line-height: 1.9;
+      font-weight: 300; border-left: 1px solid var(--border);
+      padding-left: 32px;
+    }
+    .manifesto-rule { width: 60px; height: 1px; background: var(--gold); margin: 60px 0; }
+
+    /* ─── SERVICES ──────────────────────────────────────── */
+    #services { padding: 140px 0; background: var(--bg); }
+    .services-header { margin-bottom: 80px; }
+    .services-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .service-card {
+      background: var(--bg); padding: 40px 32px;
+      position: relative; overflow: hidden;
+      transition: background 0.4s;
+    }
+    .service-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(200,169,106,0.04) 0%, transparent 100%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .service-card:hover { background: #0e0e0e; }
+    .service-card:hover::before { opacity: 1; }
+    .service-card-border {
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: var(--gold); transform: scaleX(0); transform-origin: left;
+      transition: transform 0.5s var(--ease);
+    }
+    .service-card:hover .service-card-border { transform: scaleX(1); }
+    .service-num {
+      font-family: var(--serif); font-size: 0.85rem; color: var(--gold);
+      margin-bottom: 24px; letter-spacing: 0.05em;
+    }
+    .service-name {
+      font-family: var(--serif); font-size: 1.3rem; font-weight: 600;
+      margin-bottom: 16px; line-height: 1.3;
+    }
+    .service-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.7; }
+    .service-arrow {
+      position: absolute; bottom: 32px; right: 32px;
+      font-size: 1.2rem; color: var(--gold); opacity: 0;
+      transform: translate(-8px, 8px);
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+    }
+    .service-card:hover .service-arrow { opacity: 1; transform: translate(0,0); }
+
+    /* ─── PORTFOLIO ─────────────────────────────────────── */
+    #portfolio { padding: 140px 0; background: #070707; }
+    .portfolio-header { margin-bottom: 60px; }
+    .portfolio-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .portfolio-filters {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 40px;
+    }
+    .filter-btn {
+      padding: 8px 20px; border: 1px solid rgba(200,169,106,0.15);
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-muted);
+      border-radius: 100px; transition: all 0.3s;
+      background: transparent;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--gold); color: var(--gold);
+      background: rgba(200,169,106,0.06);
+    }
+    .portfolio-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+      margin-top: 40px;
+    }
+    .portfolio-card {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4; background: var(--surface);
+      transition: opacity 0.4s, transform 0.4s var(--ease);
+    }
+    .portfolio-card.hidden { opacity: 0; pointer-events: none; position: absolute; }
+    .portfolio-card-img {
+      width: 100%; height: 100%;
+      transition: transform 0.8s var(--ease);
+    }
+    .portfolio-card:hover .portfolio-card-img { transform: scale(1.06); }
+    .portfolio-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .portfolio-img-bg {
+      position: absolute; inset: 0;
+      background: var(--placeholder-bg, linear-gradient(135deg, #1a1510 0%, #111 100%));
+    }
+    .portfolio-img-label {
+      position: relative; z-index: 1; text-align: center;
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(200,169,106,0.3);
+    }
+    .portfolio-img-label svg { width: 32px; height: 32px; stroke: rgba(200,169,106,0.3); fill: none; stroke-width: 1; margin: 0 auto 12px; display: block; }
+    .portfolio-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.2) 50%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 32px; transition: background 0.4s;
+    }
+    .portfolio-card:hover .portfolio-card-overlay {
+      background: linear-gradient(to top, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.4) 60%, rgba(5,5,5,0.1) 100%);
+    }
+    .portfolio-type {
+      font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .portfolio-title {
+      font-family: var(--serif); font-size: 1.4rem; font-weight: 600;
+      line-height: 1.2; margin-bottom: 8px;
+    }
+    .portfolio-year { font-size: 0.75rem; color: var(--text-muted); }
+    .portfolio-view {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); margin-top: 16px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s var(--ease);
+    }
+    .portfolio-card:hover .portfolio-view { opacity: 1; transform: translateY(0); }
+    .portfolio-view::after { content: '→'; }
+
+    /* ─── FEATURED CASE STUDY ───────────────────────────── */
+    #case-study { padding: 160px 0; background: var(--bg); }
+    .case-study-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 100px;
+      align-items: start;
+    }
+    .case-study-left { position: sticky; top: 140px; }
+    .case-study-eyebrow {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+    }
+    .case-study-title {
+      font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 600;
+      line-height: 1.15; margin-bottom: 32px;
+    }
+    .case-study-event-name {
+      font-family: var(--serif); font-size: 1.2rem;
+      color: var(--gold); font-style: italic; margin-bottom: 24px;
+    }
+    .case-study-desc {
+      font-size: 1rem; color: var(--text-muted); line-height: 1.85;
+      font-weight: 300; margin-bottom: 48px;
+    }
+    .case-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .case-stat { padding: 28px 24px; background: var(--bg); }
+    .case-stat-number {
+      font-family: var(--serif); font-size: 2.2rem; font-weight: 700;
+      color: var(--text); line-height: 1;
+    }
+    .case-stat-number span { color: var(--gold); }
+    .case-stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; letter-spacing: 0.05em; }
+    .case-study-right { display: flex; flex-direction: column; gap: 2px; }
+    .case-img-block {
+      aspect-ratio: 4/3; background: var(--surface);
+      overflow: hidden; position: relative;
+    }
+    .case-img-block .cs-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(200,169,106,0.25);
+    }
+    .case-img-block:nth-child(1) .cs-placeholder { background: linear-gradient(135deg, #17140e 0%, #0e0e0e 100%); }
+    .case-img-block:nth-child(2) .cs-placeholder { background: linear-gradient(135deg, #101010 0%, #181410 100%); }
+    .case-img-block:nth-child(3) { aspect-ratio: 16/9; }
+    .case-img-block:nth-child(3) .cs-placeholder { background: linear-gradient(135deg, #141210 0%, #0f0f0f 100%); }
+
+    /* ─── CLIENTS MARQUEE ────────────────────────────────── */
+    #clients { padding: 120px 0; background: #060606; overflow: hidden; }
+    .clients-header { margin-bottom: 64px; }
+    .clients-header h2 { font-size: clamp(1.6rem, 3vw, 2.8rem); font-weight: 600; }
+    .marquee-container { position: relative; overflow: hidden; }
+    .marquee-container::before, .marquee-container::after {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 200px; z-index: 2;
+    }
+    .marquee-container::before { left: 0; background: linear-gradient(90deg, #060606, transparent); }
+    .marquee-container::after { right: 0; background: linear-gradient(-90deg, #060606, transparent); }
+    .marquee-track {
+      display: flex; gap: 0; width: max-content;
+      animation: marqueeScroll 30s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .client-logo {
+      padding: 32px 56px; border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      min-width: 220px; transition: all 0.3s;
+    }
+    .client-logo-inner {
+      font-family: var(--serif); font-size: 1rem; font-weight: 500;
+      letter-spacing: 0.08em; color: rgba(168,162,154,0.35);
+      text-transform: uppercase; white-space: nowrap;
+      transition: color 0.3s;
+    }
+    .client-logo:hover .client-logo-inner { color: var(--text); }
+
+    /* ─── NUMBERS ────────────────────────────────────────── */
+    #numbers {
+      padding: 160px 0;
+      background: linear-gradient(135deg, #0a0a0a 0%, #080705 100%);
+      position: relative;
+    }
+    #numbers::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    #numbers::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .numbers-header { margin-bottom: 100px; }
+    .numbers-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .numbers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+    .number-item {
+      padding: 48px 0; position: relative;
+    }
+    .number-item::after {
+      content: ''; position: absolute; right: 0; top: 20%; height: 60%;
+      width: 1px; background: var(--border);
+    }
+    .number-item:last-child::after { display: none; }
+    .number-value {
+      font-family: var(--serif); font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 700; line-height: 1; color: var(--text);
+      display: flex; align-items: baseline; gap: 4px;
+    }
+    .number-plus { font-size: 0.6em; color: var(--gold); margin-left: 4px; }
+    .number-label {
+      font-size: 0.8rem; color: var(--text-muted); margin-top: 16px;
+      letter-spacing: 0.04em; font-weight: 400;
+    }
+
+    /* ─── PROCESS ────────────────────────────────────────── */
+    #process { padding: 160px 0; background: #050505; }
+    .process-header { margin-bottom: 80px; }
+    .process-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .process-steps { max-width: 800px; }
+    .process-step {
+      border-top: 1px solid var(--border); padding: 0;
+      overflow: hidden;
+    }
+    .process-step:last-child { border-bottom: 1px solid var(--border); }
+    .process-step-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 36px 0; cursor: none;
+      transition: padding 0.4s;
+    }
+    .process-step-header:hover { padding: 36px 8px; }
+    .process-step-left { display: flex; align-items: center; gap: 40px; }
+    .process-step-num {
+      font-family: var(--serif); font-size: 0.85rem; color: var(--gold);
+      letter-spacing: 0.05em; min-width: 28px;
+    }
+    .process-step-name {
+      font-family: var(--serif); font-size: 1.8rem; font-weight: 600;
+      transition: color 0.3s;
+    }
+    .process-step.open .process-step-name { color: var(--gold); }
+    .process-step-icon {
+      width: 32px; height: 32px; border: 1px solid var(--border);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--text-muted); transition: all 0.3s;
+    }
+    .process-step.open .process-step-icon { border-color: var(--gold); color: var(--gold); transform: rotate(45deg); }
+    .process-step-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.6s var(--ease);
+    }
+    .process-step.open .process-step-body { max-height: 200px; }
+    .process-step-content {
+      padding: 0 0 40px 68px;
+      font-size: 0.95rem; color: var(--text-muted); line-height: 1.8; font-weight: 300;
+    }
+
+    /* ─── VALUES ─────────────────────────────────────────── */
+    #values { padding: 160px 0; background: linear-gradient(180deg, #060606 0%, var(--bg) 100%); }
+    .values-header { margin-bottom: 80px; }
+    .values-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .values-list { display: flex; flex-direction: column; }
+    .value-row {
+      display: grid; grid-template-columns: 80px 1fr 1fr;
+      gap: 40px; align-items: center;
+      padding: 40px 0; border-top: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .value-row:last-child { border-bottom: 1px solid var(--border); }
+    .value-row:hover .value-name { color: var(--gold); }
+    .value-num { font-family: var(--serif); font-size: 0.85rem; color: var(--gold); letter-spacing: 0.05em; }
+    .value-name { font-family: var(--serif); font-size: 2rem; font-weight: 600; transition: color 0.3s; }
+    .value-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; font-weight: 300; }
+
+    /* ─── TESTIMONIALS ───────────────────────────────────── */
+    #testimonials { padding: 160px 0; background: #060606; overflow: hidden; }
+    .testimonials-header { margin-bottom: 80px; }
+    .testimonials-header h2 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 600; }
+    .testimonials-track {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    }
+    .testimonial-card {
+      padding: 56px 48px; background: var(--surface);
+      position: relative; overflow: hidden;
+      animation: floatCard 6s ease-in-out infinite alternate;
+    }
+    .testimonial-card:nth-child(2) { animation-delay: -2s; }
+    .testimonial-card:nth-child(3) { animation-delay: -4s; }
+    @keyframes floatCard {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+    .testimonial-card::before {
+      content: '"'; position: absolute; top: 24px; right: 40px;
+      font-family: var(--serif); font-size: 8rem; line-height: 1;
+      color: rgba(200,169,106,0.06); pointer-events: none;
+    }
+    .testimonial-card-border {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--bronze));
+    }
+    .testimonial-text {
+      font-family: var(--serif); font-size: 1.15rem; font-style: italic;
+      line-height: 1.7; color: var(--text); margin-bottom: 40px;
+    }
+    .testimonial-client { display: flex; align-items: center; gap: 16px; }
+    .testimonial-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--surface2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em;
+    }
+    .testimonial-name { font-size: 0.85rem; font-weight: 500; }
+    .testimonial-role { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── CTA ────────────────────────────────────────────── */
+    #cta {
+      padding: 200px 0; text-align: center; position: relative; overflow: hidden;
+      background: var(--bg);
+    }
+    .cta-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(200,169,106,0.08) 0%, transparent 70%);
+      animation: ctaBg 8s ease-in-out infinite alternate;
+    }
+    @keyframes ctaBg {
+      from { opacity: 0.6; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1.05); }
+    }
+    .cta-sweep {
+      position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(200,169,106,0.03), transparent);
+      animation: sweep 6s ease-in-out infinite;
+    }
+    @keyframes sweep { 0% { left: -60%; } 100% { left: 120%; } }
+    .cta-inner { position: relative; z-index: 2; }
+    .cta-title {
+      font-size: clamp(2.5rem, 6vw, 6rem); font-weight: 700;
+      line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 32px;
+    }
+    .cta-title em { font-style: italic; color: var(--gold); }
+    .cta-sub { font-size: 1.05rem; color: var(--text-muted); max-width: 500px; margin: 0 auto 56px; line-height: 1.75; font-weight: 300; }
+    .btn-cta {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 20px 52px; background: var(--gold); color: var(--bg);
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; border-radius: 2px;
+      transition: transform 0.4s var(--ease), box-shadow 0.4s;
+    }
+    .btn-cta:hover { transform: translateY(-4px); box-shadow: 0 30px 80px rgba(200,169,106,0.35); }
+    .btn-cta::after { content: '↓'; transition: transform 0.3s; }
+    .btn-cta:hover::after { transform: translateY(3px); }
+
+    /* ─── CONTACT ────────────────────────────────────────── */
+    #contact { padding: 160px 0; background: #070707; }
+    .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 120px; }
+    .contact-left {}
+    .contact-left h2 { font-size: clamp(2rem,3.5vw,3rem); font-weight: 600; margin-bottom: 32px; }
+    .contact-left p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.8; font-weight: 300; margin-bottom: 48px; }
+    .contact-detail { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+    .contact-detail-icon {
+      width: 36px; height: 36px; border: 1px solid var(--border);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: var(--gold); flex-shrink: 0;
+    }
+    .contact-detail-text { font-size: 0.85rem; }
+    .contact-detail-text .label { color: var(--text-muted); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+    .contact-right {}
+    .form-group { margin-bottom: 24px; }
+    .form-group label {
+      display: block; font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--sans); font-size: 0.9rem;
+      padding: 14px 18px; border-radius: 2px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      outline: none; appearance: none;
+    }
+    .form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+    .form-group select option { background: var(--surface); }
+    .form-group textarea { height: 140px; resize: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,169,106,0.08);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn-submit {
+      width: 100%; padding: 16px; background: var(--gold); color: var(--bg);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; border-radius: 2px;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s, opacity 0.3s;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(200,169,106,0.25); }
+    .form-success {
+      display: none; text-align: center; padding: 40px;
+      font-family: var(--serif); font-size: 1.2rem; color: var(--gold);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      padding: 80px 0 40px; background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+      margin-bottom: 60px;
+    }
+    .footer-brand .footer-logo {
+      font-family: var(--serif); font-size: 1.4rem; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .footer-brand .footer-logo span { color: var(--gold); }
+    .footer-tagline { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+    .footer-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .footer-col h4 {
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+    }
+    .footer-col a {
+      display: block; font-size: 0.85rem; color: var(--text-muted);
+      margin-bottom: 12px; transition: color 0.3s;
+    }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .footer-copy { font-size: 0.75rem; color: var(--text-muted); }
+    .back-to-top {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-muted); transition: color 0.3s;
+    }
+    .back-to-top:hover { color: var(--gold); }
+    .back-to-top svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+    /* ─── HORIZONTAL SCROLL FEATURE ─────────────────────── */
+    #featured-scroll {
+      padding: 80px 0 0; background: #070707; overflow: hidden;
+    }
+    .featured-scroll-label { padding: 0 0 40px 48px; }
+    .h-scroll-container { overflow-x: auto; padding: 0 48px 60px; scrollbar-width: none; }
+    .h-scroll-container::-webkit-scrollbar { display: none; }
+    .h-scroll-track { display: flex; gap: 16px; width: max-content; }
+    .h-scroll-card {
+      width: 380px; aspect-ratio: 3/4; background: var(--surface);
+      flex-shrink: 0; overflow: hidden; position: relative;
+      transition: transform 0.4s var(--ease);
+    }
+    .h-scroll-card:hover { transform: scale(1.02); }
+    .h-scroll-card-placeholder {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(200,169,106,0.25);
+    }
+    .h-scroll-card-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 32px;
+      background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, transparent 100%);
+    }
+    .h-scroll-card-type { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .h-scroll-card-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+
+    /* ─── LOADING SCREEN ─────────────────────────────────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
+    .loader-logo {
+      font-family: var(--serif); font-size: 2rem; font-weight: 700;
+      letter-spacing: 0.04em; margin-bottom: 40px; overflow: hidden;
+    }
+    .loader-logo span { color: var(--gold); }
+    .loader-bar {
+      width: 200px; height: 1px; background: var(--border); overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%; background: var(--gold);
+      animation: loaderFill 1.6s var(--ease) forwards;
+    }
+    @keyframes loaderFill { from { width: 0; } to { width: 100%; } }
+    .loader-text {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-muted); margin-top: 20px;
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .numbers-grid { grid-template-columns: repeat(2, 1fr); }
+      .case-study-inner { grid-template-columns: 1fr; gap: 60px; }
+      .case-study-left { position: static; }
+      .contact-inner { grid-template-columns: 1fr; gap: 60px; }
+      .testimonials-track { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .footer-links-grid { grid-template-columns: repeat(2, 1fr); }
+      .value-row { grid-template-columns: 60px 1fr; }
+      .value-desc { display: none; }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 24px; }
+      nav { padding: 16px 24px; }
+      nav.scrolled { padding: 12px 24px; }
+      .nav-links { display: none; }
+      .nav-cta { display: none; }
+      .nav-hamburger { display: flex; }
+      .hero-content { padding: 0 24px; }
+      .hero-event-image { display: none; }
+      .hero-mask { display: none; }
+      .services-grid { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .numbers-grid { grid-template-columns: 1fr 1fr; }
+      .number-item::after { display: block; }
+      .manifesto-inner { padding: 0 24px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-links-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 20px; }
+      .cta-title { font-size: 2.4rem; }
+      .case-stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .numbers-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-logo">ARPO<span>.</span></div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <div class="loader-text">Preparing the experience</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor-spotlight"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- GRAIN OVERLAY -->
+<div id="grain"></div>
+
+<!-- NAVIGATION -->
+<nav id="main-nav">
+  <a href="#hero" class="nav-logo">ARPO <span>Events</span></a>
+  <div class="nav-links">
+    <a href="#hero">Home</a>
+    <a href="#portfolio">Events</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#clients">Clients</a>
+    <a href="#services">Services</a>
+    <a href="#process">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">Plan an Event</a>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#hero" onclick="closeMobile()">Home</a>
+  <a href="#portfolio" onclick="closeMobile()">Portfolio</a>
+  <a href="#clients" onclick="closeMobile()">Clients</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#process" onclick="closeMobile()">Process</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+  <a href="#contact" class="nav-cta" style="margin-top:16px;" onclick="closeMobile()">Plan an Event</a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- HERO -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+
+  <div class="hero-event-image">
+    <div class="img-placeholder">
+      <!-- REPLACE: hero-main-event-photo.jpg -->
+      <div class="img-placeholder-inner">
+        <svg viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="28" rx="2"/><circle cx="16" cy="22" r="4"/><path d="M4 34l10-8 8 6 8-10 14 12"/></svg>
+        Replace with hero event photo
+      </div>
+    </div>
+  </div>
+  <div class="hero-mask"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge reveal">Brand launches · Corporate events · Private celebrations · Lifestyle experiences</div>
+    <h1 class="hero-title reveal stagger-1">
+      Events that feel<br><em>impossible</em><br>to forget.
+    </h1>
+    <p class="hero-sub reveal stagger-2">
+      ARPO Events creates cinematic, high-touch experiences for brands, companies, and private clients — from intimate gatherings to large-scale productions.
+    </p>
+    <div class="hero-actions reveal stagger-3">
+      <a href="#contact" class="btn-primary">Plan an Event</a>
+      <a href="#portfolio" class="btn-secondary">View Portfolio</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- MANIFESTO -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="manifesto">
+  <div class="manifesto-inner">
+    <div class="section-label reveal">Our Philosophy</div>
+    <h2 class="manifesto-title" id="manifesto-title">
+      <span class="line"><span class="line-inner">We don't just organize events.</span></span>
+      <span class="line"><span class="line-inner">We choreograph</span></span>
+      <span class="line"><span class="line-inner" style="color:var(--gold);font-style:italic;">moments.</span></span>
+    </h2>
+    <div class="manifesto-rule reveal"></div>
+    <p class="manifesto-body reveal stagger-1">
+      Every detail matters — the lighting, the pacing, the guest flow, the emotion in the room. ARPO Events brings together strategy, creativity, logistics, and production to create experiences that people remember long after the night ends.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SERVICES -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="services">
+  <div class="container">
+    <div class="services-header">
+      <div class="section-label reveal">What We Create</div>
+      <h2 class="reveal stagger-1">Our Specialties</h2>
+    </div>
+    <div class="services-grid reveal stagger-2">
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">01</div>
+        <div class="service-name">Brand Launches</div>
+        <p class="service-desc">Immersive reveal experiences that build anticipation and make your product introduction unforgettable.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">02</div>
+        <div class="service-name">Corporate Events</div>
+        <p class="service-desc">Strategic gatherings that strengthen culture, reward teams, and communicate vision with elegance.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">03</div>
+        <div class="service-name">Private Celebrations</div>
+        <p class="service-desc">Bespoke personal events designed around your story — intimate, lavish, and completely your own.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">04</div>
+        <div class="service-name">Weddings & Milestones</div>
+        <p class="service-desc">Once-in-a-lifetime ceremonies and celebrations produced with the precision they deserve.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">05</div>
+        <div class="service-name">Product Activations</div>
+        <p class="service-desc">Multi-sensory brand activations that create genuine engagement and lasting impressions.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">06</div>
+        <div class="service-name">Gala Dinners</div>
+        <p class="service-desc">Black-tie evenings of refinement — every table, every light, every moment considered.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">07</div>
+        <div class="service-name">Conferences & Summits</div>
+        <p class="service-desc">High-impact professional events that elevate your brand and inspire every attendee.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card" data-hover>
+        <div class="service-card-border"></div>
+        <div class="service-num">08</div>
+        <div class="service-name">Experiential Marketing</div>
+        <p class="service-desc">Campaigns with physical presence — spaces and moments that make your audience feel something real.</p>
+        <span class="service-arrow">↗</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- FEATURED HORIZONTAL SCROLL -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="featured-scroll">
+  <div class="featured-scroll-label">
+    <div class="section-label reveal">Featured Moments</div>
+  </div>
+  <div class="h-scroll-container">
+    <div class="h-scroll-track">
+      <!-- REPLACE: horizontal scroll event photos -->
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#1a1410,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 1</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Gala Dinner</div>
+          <div class="h-scroll-card-title">The Midnight Gala</div>
+        </div>
+      </div>
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#141018,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 2</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Product Launch</div>
+          <div class="h-scroll-card-title">Lumina Brand Launch</div>
+        </div>
+      </div>
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#10180f,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 3</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Private Celebration</div>
+          <div class="h-scroll-card-title">The Garden Affair</div>
+        </div>
+      </div>
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#181410,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 4</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Corporate Event</div>
+          <div class="h-scroll-card-title">Summit After Dark</div>
+        </div>
+      </div>
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#14101a,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 5</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Lifestyle Event</div>
+          <div class="h-scroll-card-title">Maison Holiday Dinner</div>
+        </div>
+      </div>
+      <div class="h-scroll-card" style="background:linear-gradient(135deg,#1a1810,#0e0e0e);">
+        <div class="h-scroll-card-placeholder">Event Photo 6</div>
+        <div class="h-scroll-card-overlay">
+          <div class="h-scroll-card-type">Wedding / Milestone</div>
+          <div class="h-scroll-card-title">Golden Hour Wedding</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PORTFOLIO -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="portfolio">
+  <div class="container">
+    <div class="portfolio-header">
+      <div class="section-label reveal">Selected Work</div>
+      <h2 class="reveal stagger-1">Selected Events</h2>
+      <div class="portfolio-filters reveal stagger-2">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="brand">Brand</button>
+        <button class="filter-btn" data-filter="corporate">Corporate</button>
+        <button class="filter-btn" data-filter="private">Private</button>
+        <button class="filter-btn" data-filter="wedding">Weddings</button>
+        <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
+      </div>
+    </div>
+
+    <div class="portfolio-grid" id="portfolio-grid">
+      <div class="portfolio-card reveal" data-category="lifestyle">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#1c1510 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: midnight-gala.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Gala Dinner</div>
+          <div class="portfolio-title">The Midnight Gala</div>
+          <div class="portfolio-year">2025</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card reveal stagger-1" data-category="brand">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#141018 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: lumina-launch.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Product Launch</div>
+          <div class="portfolio-title">Lumina Brand Launch</div>
+          <div class="portfolio-year">2025</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card reveal stagger-2" data-category="private">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#10180f 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: garden-affair.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Private Celebration</div>
+          <div class="portfolio-title">The Garden Affair</div>
+          <div class="portfolio-year">2024</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card reveal stagger-3" data-category="corporate">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#181410 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: summit-after-dark.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Corporate Event</div>
+          <div class="portfolio-title">Summit After Dark</div>
+          <div class="portfolio-year">2024</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card reveal stagger-4" data-category="lifestyle">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#14101a 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: maison-holiday.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Lifestyle Event</div>
+          <div class="portfolio-title">Maison Holiday Dinner</div>
+          <div class="portfolio-year">2024</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card reveal stagger-5" data-category="wedding">
+        <div class="portfolio-card-img">
+          <div class="portfolio-img-placeholder">
+            <div class="portfolio-img-bg" style="background:linear-gradient(135deg,#1a1810 0%,#0e0e0e 100%)"></div>
+            <!-- REPLACE: golden-hour-wedding.jpg -->
+            <div class="portfolio-img-label">
+              <svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="20" rx="2"/><circle cx="11" cy="16" r="3"/><path d="M2 24l7-6 6 4 5-7 10 9"/></svg>
+              Replace with event photo
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-card-overlay">
+          <div class="portfolio-type">Wedding / Milestone</div>
+          <div class="portfolio-title">Golden Hour Wedding</div>
+          <div class="portfolio-year">2023</div>
+          <div class="portfolio-view">View Case Study</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CASE STUDY -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="case-study">
+  <div class="container">
+    <div class="case-study-inner">
+      <div class="case-study-left reveal-left">
+        <div class="case-study-eyebrow">Featured Case Study</div>
+        <h2 class="case-study-title">From concept<br>to curtain call.</h2>
+        <div class="case-study-event-name">— Lumina Brand Launch</div>
+        <p class="case-study-desc">
+          A full-scale product launch experience designed to move guests from anticipation to reveal, with immersive lighting, curated guest flow, live entertainment, and branded spatial storytelling.
+        </p>
+        <div class="case-stats">
+          <div class="case-stat">
+            <div class="case-stat-number"><span class="count-up" data-target="350">0</span><span>+</span></div>
+            <div class="case-stat-label">Guests welcomed</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-number"><span class="count-up" data-target="6">0</span></div>
+            <div class="case-stat-label">Weeks of production</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-number"><span class="count-up" data-target="18">0</span></div>
+            <div class="case-stat-label">Branded touchpoints</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-number" style="font-size:1.4rem;">Product<br>Launch</div>
+            <div class="case-stat-label">Event type</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-study-right reveal-right">
+        <div class="case-img-block">
+          <!-- REPLACE: lumina-case-study-1.jpg -->
+          <div class="cs-placeholder" style="background:linear-gradient(135deg,#1c1614,#0e0e0e);width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(200,169,106,0.2);">Replace: Venue overview photo</div>
+        </div>
+        <div class="case-img-block">
+          <!-- REPLACE: lumina-case-study-2.jpg -->
+          <div class="cs-placeholder" style="background:linear-gradient(135deg,#14141c,#0e0e0e);width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(200,169,106,0.2);">Replace: Reveal moment photo</div>
+        </div>
+        <div class="case-img-block">
+          <!-- REPLACE: lumina-case-study-3.jpg -->
+          <div class="cs-placeholder" style="background:linear-gradient(135deg,#181614,#0e0e0e);width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(200,169,106,0.2);">Replace: Guests / atmosphere photo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CLIENTS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="clients">
+  <div class="container">
+    <div class="clients-header">
+      <div class="section-label reveal">Client Roster</div>
+      <h2 class="reveal stagger-1">Trusted by brands,<br>teams, and private hosts.</h2>
+    </div>
+  </div>
+  <!-- REPLACE: swap client logo text/images below with real client logos -->
+  <div class="marquee-container">
+    <div class="marquee-track" id="marquee">
+      <!-- Set 1 -->
+      <div class="client-logo"><div class="client-logo-inner">Client One</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Two</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Three</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Four</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Five</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Six</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Seven</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Eight</div></div>
+      <!-- Set 2 (duplicate for infinite loop) -->
+      <div class="client-logo"><div class="client-logo-inner">Client One</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Two</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Three</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Four</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Five</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Six</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Seven</div></div>
+      <div class="client-logo"><div class="client-logo-inner">Client Eight</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- NUMBERS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="numbers">
+  <div class="container">
+    <div class="numbers-header">
+      <div class="section-label reveal">By the Numbers</div>
+      <h2 class="reveal stagger-1">The Details Behind<br><em style="font-style:italic;color:var(--gold);">the Drama</em></h2>
+    </div>
+    <div class="numbers-grid">
+      <div class="number-item reveal">
+        <div class="number-value">
+          <span class="count-up" data-target="100">0</span>
+          <span class="number-plus">+</span>
+        </div>
+        <div class="number-label">Events Produced</div>
+      </div>
+      <div class="number-item reveal stagger-1">
+        <div class="number-value">
+          <span class="count-up" data-target="50">0</span>
+          <span class="number-plus">+</span>
+        </div>
+        <div class="number-label">Brand & Private Clients</div>
+      </div>
+      <div class="number-item reveal stagger-2">
+        <div class="number-value">
+          <span class="count-up" data-target="10">0</span>
+          <span>k+</span>
+        </div>
+        <div class="number-label">Guests Welcomed</div>
+      </div>
+      <div class="number-item reveal stagger-3">
+        <div class="number-value">
+          <span class="count-up" data-target="8">0</span>
+        </div>
+        <div class="number-label">Years of Event Experience</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PROCESS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="process">
+  <div class="container">
+    <div class="process-header">
+      <div class="section-label reveal">Our Approach</div>
+      <h2 class="reveal stagger-1">How We Bring<br>It to Life</h2>
+    </div>
+    <div class="process-steps reveal stagger-2">
+      <div class="process-step open">
+        <div class="process-step-header" onclick="toggleStep(this)">
+          <div class="process-step-left">
+            <span class="process-step-num">01</span>
+            <span class="process-step-name">Discover</span>
+          </div>
+          <div class="process-step-icon">+</div>
+        </div>
+        <div class="process-step-body">
+          <p class="process-step-content">We understand your goals, audience, budget, and desired emotional impact. Every event begins with listening — and asking the right questions before anything is designed.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="process-step-header" onclick="toggleStep(this)">
+          <div class="process-step-left">
+            <span class="process-step-num">02</span>
+            <span class="process-step-name">Design</span>
+          </div>
+          <div class="process-step-icon">+</div>
+        </div>
+        <div class="process-step-body">
+          <p class="process-step-content">We craft the concept, creative direction, guest journey, styling, and experience flow. This is where your event gets its personality, its rhythm, and its visual identity.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="process-step-header" onclick="toggleStep(this)">
+          <div class="process-step-left">
+            <span class="process-step-num">03</span>
+            <span class="process-step-name">Produce</span>
+          </div>
+          <div class="process-step-icon">+</div>
+        </div>
+        <div class="process-step-body">
+          <p class="process-step-content">We coordinate suppliers, logistics, timelines, technical requirements, and on-site execution. Every moving part is tracked and managed so nothing is left to chance.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="process-step-header" onclick="toggleStep(this)">
+          <div class="process-step-left">
+            <span class="process-step-num">04</span>
+            <span class="process-step-name">Deliver</span>
+          </div>
+          <div class="process-step-icon">+</div>
+        </div>
+        <div class="process-step-body">
+          <p class="process-step-content">We manage the event day with precision so every moment feels seamless. You experience your event as a guest — we carry every detail behind the scenes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- VALUES -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="values">
+  <div class="container">
+    <div class="values-header">
+      <div class="section-label reveal">Our Beliefs</div>
+      <h2 class="reveal stagger-1">What We Believe</h2>
+    </div>
+    <div class="values-list reveal stagger-2">
+      <div class="value-row">
+        <div class="value-num">01</div>
+        <div class="value-name">Precision</div>
+        <div class="value-desc">Every detail should feel intentional. Nothing is left to chance — every choice exists for a reason, visible or not.</div>
+      </div>
+      <div class="value-row">
+        <div class="value-num">02</div>
+        <div class="value-name">Atmosphere</div>
+        <div class="value-desc">The room should say something before anyone speaks. The air, the light, the sound — they set the tone before the first word is said.</div>
+      </div>
+      <div class="value-row">
+        <div class="value-num">03</div>
+        <div class="value-name">Flow</div>
+        <div class="value-desc">Great events are felt through rhythm, pacing, and ease. The guest should move through it naturally — never confused, never waiting.</div>
+      </div>
+      <div class="value-row">
+        <div class="value-num">04</div>
+        <div class="value-name">Memory</div>
+        <div class="value-desc">The goal is not just attendance. It is emotional recall. Events that stay with people long after they leave are the ones we're proud of.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- TESTIMONIALS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="section-label reveal">Social Proof</div>
+      <h2 class="reveal stagger-1">What Clients<br>Remember</h2>
+    </div>
+    <div class="testimonials-track">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-card-border"></div>
+        <p class="testimonial-text">"ARPO understood the feeling we wanted and translated it into every detail — from the lighting to the very last moment of the evening."</p>
+        <div class="testimonial-client">
+          <div class="testimonial-avatar">CL</div>
+          <div>
+            <!-- REPLACE: real client name and company -->
+            <div class="testimonial-name">Client Name</div>
+            <div class="testimonial-role">Brand / Company</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal stagger-2">
+        <div class="testimonial-card-border"></div>
+        <p class="testimonial-text">"The event felt seamless from start to finish. Our guests still talk about it — and that's exactly what we were hoping for."</p>
+        <div class="testimonial-client">
+          <div class="testimonial-avatar">PC</div>
+          <div>
+            <!-- REPLACE: real client name -->
+            <div class="testimonial-name">Private Client</div>
+            <div class="testimonial-role">Celebration · 2024</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal stagger-4">
+        <div class="testimonial-card-border"></div>
+        <p class="testimonial-text">"They made a complex production feel effortless. The team was calm, creative, and ahead of every problem before it arrived."</p>
+        <div class="testimonial-client">
+          <div class="testimonial-avatar">CP</div>
+          <div>
+            <!-- REPLACE: real client name and company -->
+            <div class="testimonial-name">Corporate Partner</div>
+            <div class="testimonial-role">Annual Summit · 2024</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CTA -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-sweep"></div>
+  <div class="container cta-inner">
+    <div class="section-label reveal" style="justify-content:center;">Get Started</div>
+    <h2 class="cta-title reveal stagger-1">
+      Let's create the room<br><em>everyone remembers.</em>
+    </h2>
+    <p class="cta-sub reveal stagger-2">
+      Tell us what you're planning. We'll help shape the concept, experience, and execution.
+    </p>
+    <a href="#contact" class="btn-cta reveal stagger-3">Start Planning</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CONTACT -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <div class="contact-left reveal-left">
+        <div class="section-label">Get in Touch</div>
+        <h2>Let's talk<br>about your event.</h2>
+        <p>Share a few details and we'll get back to you within 48 hours with initial thoughts and next steps.</p>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon">✉</div>
+          <div class="contact-detail-text">
+            <div class="label">Email</div>
+            <div>hello@arpoevents.com</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">◎</div>
+          <div class="contact-detail-text">
+            <div class="label">Instagram</div>
+            <div>@arpoevents</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">⌘</div>
+          <div class="contact-detail-text">
+            <div class="label">Based in</div>
+            <div>Manila, Philippines</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-right reveal-right">
+        <form id="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" name="name" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="hello@yourcompany.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="event-type">Event Type</label>
+            <select id="event-type" name="event-type" required>
+              <option value="" disabled selected>Select event type</option>
+              <option value="brand-launch">Brand Launch</option>
+              <option value="corporate">Corporate Event</option>
+              <option value="private">Private Celebration</option>
+              <option value="wedding">Wedding / Milestone</option>
+              <option value="product-activation">Product Activation</option>
+              <option value="gala">Gala Dinner</option>
+              <option value="conference">Conference / Summit</option>
+              <option value="experiential">Experiential Marketing</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-date">Estimated Event Date</label>
+              <input type="date" id="event-date" name="event-date" />
+            </div>
+            <div class="form-group">
+              <label for="guest-count">Estimated Guest Count</label>
+              <input type="text" id="guest-count" name="guest-count" placeholder="e.g. 50–100" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="message">Tell Us More</label>
+            <textarea id="message" name="message" placeholder="Share your vision, concept, or any details that will help us understand what you're planning..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Send Inquiry →</button>
+        </form>
+        <div class="form-success" id="form-success">
+          <div style="font-size:2rem;margin-bottom:16px;color:var(--gold);">✓</div>
+          Thank you. We'll be in touch within 48 hours.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ══════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">ARPO <span>Events</span></div>
+        <div class="footer-tagline">Cinematic events, precisely produced.</div>
+      </div>
+      <div class="footer-links-grid">
+        <div class="footer-col">
+          <h4>Services</h4>
+          <a href="#services">Brand Launches</a>
+          <a href="#services">Corporate Events</a>
+          <a href="#services">Private Celebrations</a>
+          <a href="#services">Gala Dinners</a>
+          <a href="#services">Weddings & Milestones</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#manifesto">About</a>
+          <a href="#portfolio">Portfolio</a>
+          <a href="#process">Process</a>
+          <a href="#values">Values</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <a href="mailto:hello@arpoevents.com">hello@arpoevents.com</a>
+          <a href="#">@arpoevents</a>
+          <a href="#">Instagram</a>
+          <a href="#">Manila, Philippines</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 ARPO Events. All rights reserved.</div>
+      <a href="#hero" class="back-to-top">
+        Back to top
+        <svg viewBox="0 0 16 16"><path d="M8 12V4M4 8l4-4 4 4"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ══════════════════════════════════════════════════════ -->
+<script>
+/* ── LOADER ──────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1800);
+});
+
+/* ── CUSTOM CURSOR ───────────────────────────────────── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const spotlight = document.getElementById('cursor-spotlight');
+
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+let spotX = 0, spotY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top = mouseY + 'px';
+});
+
+(function animateCursor() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  spotX += (mouseX - spotX) * 0.06;
+  spotY += (mouseY - spotY) * 0.06;
+  spotlight.style.left = spotX + 'px';
+  spotlight.style.top = spotY + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+document.querySelectorAll('.portfolio-card, .service-card, .testimonial-card, .h-scroll-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering-card'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering-card'));
+});
+
+document.querySelectorAll('.btn-primary, .btn-secondary, .btn-cta, .btn-submit, .nav-cta, .filter-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering-btn'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering-btn'));
+});
+
+/* ── NAV SCROLL ──────────────────────────────────────── */
+const nav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── MOBILE MENU ─────────────────────────────────────── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+function closeMobile() { mobileMenu.classList.remove('open'); }
+
+/* ── PARTICLES ───────────────────────────────────────── */
+const container = document.getElementById('particles');
+for (let i = 0; i < 24; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left: ${Math.random() * 50}%;
+    width: ${Math.random() < 0.5 ? 1 : 2}px;
+    height: ${Math.random() < 0.5 ? 1 : 2}px;
+    animation-duration: ${8 + Math.random() * 16}s;
+    animation-delay: ${Math.random() * -20}s;
+    opacity: ${0.2 + Math.random() * 0.6};
+  `;
+  container.appendChild(p);
+}
+
+/* ── SCROLL REVEAL ───────────────────────────────────── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => revealObserver.observe(el));
+
+/* ── MANIFESTO TEXT REVEAL ───────────────────────────── */
+const manifestoObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      manifestoObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.2 });
+const manifestoTitle = document.getElementById('manifesto-title');
+if (manifestoTitle) manifestoObserver.observe(manifestoTitle);
+
+/* ── COUNT UP ────────────────────────────────────────── */
+function animateCount(el, target, duration = 1800) {
+  let start = 0;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  };
+  requestAnimationFrame(step);
+}
+
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.getAttribute('data-target'));
+      animateCount(el, target);
+      countObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.count-up').forEach(el => countObserver.observe(el));
+
+/* ── PORTFOLIO FILTER ────────────────────────────────── */
+const filterBtns = document.querySelectorAll('.filter-btn');
+const portfolioCards = document.querySelectorAll('.portfolio-card');
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.getAttribute('data-filter');
+    portfolioCards.forEach(card => {
+      const category = card.getAttribute('data-category');
+      const show = filter === 'all' || category === filter;
+      if (show) {
+        card.style.display = '';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, 10);
+      } else {
+        card.style.transition = 'opacity 0.3s ease';
+        card.style.opacity = '0';
+        setTimeout(() => { card.style.display = 'none'; }, 300);
+      }
+    });
+  });
+});
+
+/* ── PROCESS ACCORDION ───────────────────────────────── */
+function toggleStep(header) {
+  const step = header.parentElement;
+  const isOpen = step.classList.contains('open');
+  document.querySelectorAll('.process-step').forEach(s => s.classList.remove('open'));
+  if (!isOpen) step.classList.add('open');
+}
+
+/* ── MAGNETIC BUTTONS ─────────────────────────────────── */
+document.querySelectorAll('.btn-primary, .btn-secondary, .btn-cta').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    btn.style.transform = `translate(${x * 0.18}px, ${y * 0.18}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+/* ── CONTACT FORM ─────────────────────────────────────── */
+function handleSubmit(e) {
+  e.preventDefault();
+  const form = document.getElementById('contact-form');
+  const success = document.getElementById('form-success');
+  form.style.opacity = '0';
+  form.style.transform = 'translateY(-10px)';
+  form.style.transition = 'opacity 0.4s, transform 0.4s';
+  setTimeout(() => {
+    form.style.display = 'none';
+    success.style.display = 'block';
+    success.style.opacity = '0';
+    setTimeout(() => {
+      success.style.opacity = '1';
+      success.style.transition = 'opacity 0.4s';
+    }, 10);
+  }, 400);
+}
+
+/* ── SMOOTH PARALLAX HERO ────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent) {
+    const scrolled = window.scrollY;
+    heroContent.style.transform = `translateY(${scrolled * 0.25}px)`;
+    heroContent.style.opacity = 1 - scrolled / 700;
+  }
+});
+
+/* ── HORIZONTAL SCROLL DRAG ──────────────────────────── */
+const hScroll = document.querySelector('.h-scroll-container');
+if (hScroll) {
+  let isDown = false, startX, scrollLeft;
+  hScroll.addEventListener('mousedown', e => {
+    isDown = true;
+    startX = e.pageX - hScroll.offsetLeft;
+    scrollLeft = hScroll.scrollLeft;
+    hScroll.style.cursor = 'grabbing';
+  });
+  hScroll.addEventListener('mouseleave', () => { isDown = false; hScroll.style.cursor = ''; });
+  hScroll.addEventListener('mouseup', () => { isDown = false; hScroll.style.cursor = ''; });
+  hScroll.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - hScroll.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    hScroll.scrollLeft = scrollLeft - walk;
+  });
+}
+</script>
+</body>
+</html>
